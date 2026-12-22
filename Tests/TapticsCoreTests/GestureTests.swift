@@ -133,6 +133,21 @@ private func fingers(_ count: Int) -> [CGPoint] {
         #expect(trackpad.drag(fingers(3), by: CGVector(dx: 30, dy: 0), for: 1.5) == [])
     }
 
+    @Test(arguments: [CGVector(dx: 0, dy: 11), CGVector(dx: 0, dy: -11), CGVector(dx: -11, dy: 0)])
+    func aShortSwipeCounts(offset: CGVector) {
+        var trackpad = Trackpad()
+        #expect(trackpad.drag(fingers(3), by: offset, for: 0.12).count == 1)
+    }
+
+    @Test func aPinchWithTheThumbIsNotASwipe() {
+        var trackpad = Trackpad()
+        let above = [1: CGPoint(x: 60, y: 80), 2: CGPoint(x: 75, y: 82), 3: CGPoint(x: 90, y: 80)] as [Int32: CGPoint]
+        _ = trackpad.show(above.merging([4: CGPoint(x: 60, y: 30)]) { $1 }, for: 0.05)
+        let pinched = above.mapValues { CGPoint(x: $0.x, y: $0.y - 22) }
+        _ = trackpad.show(pinched.merging([4: CGPoint(x: 60, y: 40)]) { $1 }, for: 0.05)
+        #expect(trackpad.lift() == [])
+    }
+
     @Test func spreadingFingersIsNotASwipe() {
         var trackpad = Trackpad()
         _ = trackpad.show([1: CGPoint(x: 70, y: 50), 2: CGPoint(x: 75, y: 50), 3: CGPoint(x: 80, y: 50)], for: 0.05)

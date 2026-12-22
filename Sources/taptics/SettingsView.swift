@@ -98,40 +98,65 @@ private struct ShortcutsPane: View {
 private struct TrackpadPane: View {
     @Bindable var store: PreferencesStore
     let status: AppStatus
+    @State private var systemSwipes = SystemSwipes.current()
+
+    private let trackpadSettings = URL(string: "x-apple.systempreferences:com.apple.Trackpad-Settings.extension")!
 
     var body: some View {
         Form {
             Section {
                 ForEach($store.preferences.gestures) { $binding in
-                    HStack {
-                        Picker("Gesture", selection: $binding.gesture) {
-                            ForEach(Gesture.groups, id: \.title) { group in
-                                Section(group.title) {
-                                    ForEach(group.gestures, id: \.self) { Text($0.title).tag($0) }
+                    VStack(alignment: .leading) {
+                        HStack {
+                            Picker("Gesture", selection: $binding.gesture) {
+                                ForEach(Gesture.groups, id: \.title) { group in
+                                    Section(group.title) {
+                                        ForEach(group.gestures, id: \.self) { Text($0.title).tag($0) }
+                                    }
                                 }
                             }
+                            .labelsHidden()
+                            ActionPicker(action: $binding.action, id: "\(binding.id) action", recorder: store.recorder)
+                            Spacer()
+                            RemoveButton { store.preferences.gestures.removeAll { $0.id == binding.id } }
                         }
-                        .labelsHidden()
-                        ActionPicker(action: $binding.action, id: "\(binding.id) action", recorder: store.recorder)
-                        Spacer()
-                        RemoveButton { store.preferences.gestures.removeAll { $0.id == binding.id } }
+                        if systemSwipes.contains(binding.gesture) {
+                            HStack {
+                                Label("macOS also uses this swipe, so both happen.", systemImage: "exclamationmark.triangle")
+                                    .foregroundStyle(.secondary)
+                                Button("Trackpad settings") { NSWorkspace.shared.open(trackpadSettings) }
+                                    .buttonStyle(.link)
+                            }
+                            .font(.callout)
+                        }
                     }
                 }
                 Button("Add a gesture") {
                     store.preferences.gestures.append(GestureBinding(.tap(fingers: 3), .layout(.centred)))
                 }
             } footer: {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("macOS still acts on its own gestures. If a swipe here also changes desktops, turn that one off in System Settings, under Trackpad.")
-                    if !status.hasTrackpadSupport {
-                        Text("This version of macOS does not offer what Taptics needs to read the trackpad, so gestures are off.")
-                    }
+                if !status.hasTrackpadSupport {
+                    Text("This version of macOS does not offer what Taptics needs to read the trackpad, so gestures are off.")
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .formStyle(.grouped)
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
+            systemSwipes = .current()
+        }
+    }
+}
+
+extension SystemSwipes {
+    fileprivate static func current() -> SystemSwipes {
+        func reader(_ domain: String) -> (String) -> Int? {
+            // Without this the app keeps the values it read first, and the note stays after the user turned the swipe off.
+            CFPreferencesAppSynchronize(domain as CFString)
+            return { (CFPreferencesCopyAppValue($0 as CFString, domain as CFString) as? NSNumber)?.intValue }
+        }
+        return SystemSwipes(trackpad: reader("com.apple.AppleMultitouchTrackpad"), dock: reader("com.apple.dock"))
     }
 }
 

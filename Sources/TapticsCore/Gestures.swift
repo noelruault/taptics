@@ -72,7 +72,8 @@ public struct GestureRecognizer: Sendable {
         public var tapDuration: TimeInterval = 0.3
         public var tapDrift: CGFloat = 3
         public var swipeDuration: TimeInterval = 1
-        public var swipeDistance: CGFloat = 20
+        /// Short enough for a vertical swipe, which people make in 11 to 24 mm because a trackpad is not very deep.
+        public var swipeDistance: CGFloat = 10
         public var cornerSize: CGFloat = 15
         public var restDuration: TimeInterval = 0.25
 
@@ -177,6 +178,10 @@ public struct GestureRecognizer: Sendable {
         let dx = tracks.map { $0.last.x - $0.start.x }.reduce(0, +) / count
         let dy = tracks.map { $0.last.y - $0.start.y }.reduce(0, +) / count
         guard max(abs(dx), abs(dy)) >= limits.swipeDistance else { return nil }
+        // In a pinch the thumb moves against the other fingers, whose movement alone can make the average long enough.
+        let length = hypot(dx, dy)
+        guard tracks.allSatisfy({ (($0.last.x - $0.start.x) * dx + ($0.last.y - $0.start.y) * dy) / length > -limits.tapDrift })
+        else { return nil }
         // A diagonal is ambiguous, and doing nothing is better than guessing an axis.
         if abs(dx) >= 2 * abs(dy) { return dx < 0 ? .left : .right }
         if abs(dy) >= 2 * abs(dx) { return dy < 0 ? .down : .up }

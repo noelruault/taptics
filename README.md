@@ -55,7 +55,7 @@ Ordinary typing does not change until you add a hold key or a swapped key under 
 
 ## Good to know
 
-- macOS keeps acting on its own gestures. If a three-finger swipe also changes desktops, turn that gesture off in System Settings, or use another one here.
+- macOS keeps acting on its own swipes, such as the one that opens Mission Control. The settings mark every swipe that macOS also uses. Turn that one off in System Settings under Trackpad, or use a tap, which never clashes.
 - Two-finger taps and swipes are not offered, because macOS uses them for secondary click and scrolling. Gestures on a mouse are not supported.
 - Caps Lock cannot be a hold key.
 - macOS hides key presses from other apps while you type in a password field, so shortcuts pause there.
