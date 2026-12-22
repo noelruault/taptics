@@ -27,12 +27,14 @@ The first command builds the app from source, which takes a minute or so. The se
 
 ## Permissions
 
-- **Accessibility** is required. The Taptics window opens on the first start: click "Ask macOS", then switch Taptics on under System Settings > Privacy & Security > Accessibility. Taptics uses it to read and change key presses, to find the buttons it can click, and to move windows. Nothing works without it, and Taptics starts by itself as soon as you allow it.
-- **Input Monitoring** covers apps that only watch the keyboard. The Accessibility permission normally includes what Taptics does. If macOS asks for Input Monitoring as well, it is for the same key presses.
+- **Control of the Mac** is required, to read and change key presses, to find the buttons it can click, and to move windows. Nothing works without it, and Taptics starts by itself as soon as you allow it. The Taptics window opens on the first start: click "Open the list", which goes to System Settings > Privacy & Security, then:
+  - **macOS 27.3 or later**, where the page is called System & App Protection Override: press **+**, choose Taptics (its "Show Taptics in Finder" button shows where it is), choose **Override System Protections** and not Choose Apps, press **OK** on each item, then **Allow**. macOS words this as control of your entire Mac. It has no smaller permission for an app that moves the windows of every other app.
+  - **Older versions**, where the page is called Accessibility or Device Control and Data Access: switch Taptics on.
+- **Input Monitoring** covers apps that only watch the keyboard. The permission above normally includes what Taptics does. If macOS asks for Input Monitoring as well, it is for the same key presses.
 
 Key presses are handled in memory and never stored or sent anywhere.
 
-The Homebrew build is signed ad hoc, which means without a paid Apple developer certificate. macOS ties a permission to the exact code of such an app, so every new version counts as a different one. After an upgrade, if Taptics waits for permission again, remove it from the Accessibility list and allow it once more.
+The Homebrew build is signed ad hoc, which means without a paid Apple developer certificate. macOS ties a permission to the exact code of such an app, so every new version counts as a different one. After an upgrade, if Taptics waits for permission again, remove it from the same list and allow it once more.
 
 ## Private framework
 

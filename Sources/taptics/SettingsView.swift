@@ -22,18 +22,45 @@ struct SettingsView: View {
 }
 
 private struct PermissionBanner: View {
+    private let accessibilityList = URL(
+        string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility")!
+
+    // macOS 27.3 renamed the list and no longer lets an app add itself to it.
+    private var steps: LocalizedStringKey {
+        if #available(macOS 27.3, *) {
+            """
+            1. Open the list, press **+** and choose Taptics.
+            2. Choose **Override System Protections**, not Choose Apps.
+            3. Press **OK** on each item, then **Allow**.
+            """
+        } else {
+            "Open the list and switch Taptics on."
+        }
+    }
+
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
             Image(systemName: "lock").accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text("Taptics is waiting for permission").font(.headline)
-                Text("It needs Accessibility access to read key presses and to move windows. It starts by itself once you allow it.")
-                    .fixedSize(horizontal: false, vertical: true)
+                Text("It needs it to read key presses and to move windows, and starts by itself once you allow it.")
+                Text(steps)
+                Text("Already allowed? That entry belongs to an older copy: remove it with the minus button and add Taptics again.")
+                    .font(.callout)
             }
+            .fixedSize(horizontal: false, vertical: true)
             Spacer()
-            Button("Ask macOS") {
-                // The constant behind this name is a global variable, which Swift 6 does not allow reading.
-                _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
+            VStack(alignment: .trailing) {
+                Button("Open the list") {
+                    // macOS shows its own question once at most, and not at all since 27.3, so the page is opened here as well.
+                    // The request still matters: it makes macOS offer Taptics by name in the list.
+                    // The constant behind the option's name is a global variable, which Swift 6 does not allow reading.
+                    _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
+                    NSWorkspace.shared.open(accessibilityList)
+                }
+                Button("Show Taptics in Finder") {
+                    NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
+                }
             }
         }
         .padding()

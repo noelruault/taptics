@@ -32,13 +32,12 @@ class Taptics < Formula
 
         taptics
 
-      Taptics needs Accessibility access to read key presses and to move windows.
-      Its window opens until you allow that. Click "Ask macOS" there, then switch Taptics on
-      under System Settings > Privacy & Security > Accessibility.
+      Taptics needs your permission to read key presses and to move windows.
+      Its window opens until you allow that and lists the steps for your version of macOS.
 
       This build has an ad-hoc signature, so macOS treats every new version as a different app.
       After an upgrade, quit and reopen Taptics. If it waits for permission again, remove it
-      from the Accessibility list and allow it once more.
+      from that list and allow it once more.
     EOS
   end
 
