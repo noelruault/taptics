@@ -5,25 +5,66 @@ func color(_ red: CGFloat, _ green: CGFloat, _ blue: CGFloat, _ alpha: CGFloat =
     NSColor(srgbRed: red / 255, green: green / 255, blue: blue / 255, alpha: alpha)
 }
 
+func stroke(from start: CGPoint, to end: CGPoint, bulge: CGFloat = 0, width: CGFloat) {
+    let path = NSBezierPath()
+    path.move(to: start)
+    path.curve(
+        to: end,
+        controlPoint1: CGPoint(x: start.x + (end.x - start.x) / 4, y: start.y + (end.y - start.y) / 4 + bulge),
+        controlPoint2: CGPoint(x: end.x - (end.x - start.x) / 4, y: end.y - (end.y - start.y) / 4 + bulge))
+    path.lineWidth = width
+    path.lineCapStyle = .round
+    path.stroke()
+}
+
 /// Everything is laid out on a 1024-point square and scaled down from there.
+/// One fingertip seen from above, tapping: the nail is what makes the shape a finger at 16 pixels.
 func draw() {
     let tile = NSBezierPath(roundedRect: CGRect(x: 100, y: 100, width: 824, height: 824), xRadius: 185, yRadius: 185)
-    NSGradient(starting: color(20, 60, 70), ending: color(38, 110, 112))!.draw(in: tile, angle: 90)
+    NSGradient(starting: color(226, 74, 50), ending: color(250, 152, 58))!.draw(in: tile, angle: 90)
+    tile.addClip()
 
-    let pad = CGRect(x: 232, y: 300, width: 560, height: 424)
-    color(233, 240, 236).setFill()
-    NSBezierPath(roundedRect: pad, xRadius: 64, yRadius: 64).fill()
+    // The finger is drawn pointing straight up with its tip centred on the origin, then tilted into the tile.
+    let tilt = NSAffineTransform()
+    tilt.translateX(by: 500, yBy: 520)
+    tilt.rotate(byDegrees: 38)
+    tilt.concat()
 
-    let touch = CGPoint(x: 600, y: 540)
-    for (radius, alpha) in [(150.0, 0.18), (104.0, 0.35)] {
-        color(232, 116, 70, alpha).setFill()
-        NSBezierPath(ovalIn: CGRect(x: touch.x - radius, y: touch.y - radius, width: radius * 2, height: radius * 2)).fill()
+    color(255, 246, 232).setStroke()
+    for degrees in [50.0, 90.0, 130.0] {
+        let angle = degrees * .pi / 180
+        stroke(
+            from: CGPoint(x: 250 * cos(angle), y: 250 * sin(angle)), to: CGPoint(x: 330 * cos(angle), y: 330 * sin(angle)),
+            width: 44)
     }
-    color(232, 116, 70).setFill()
-    NSBezierPath(ovalIn: CGRect(x: touch.x - 60, y: touch.y - 60, width: 120, height: 120)).fill()
 
-    color(20, 60, 70, 0.25).setFill()
-    NSBezierPath(roundedRect: CGRect(x: 292, y: 366, width: 120, height: 292), xRadius: 28, yRadius: 28).fill()
+    color(120, 30, 10, 0.25).setFill()
+    NSBezierPath(roundedRect: CGRect(x: -156, y: -1024, width: 360, height: 1180), xRadius: 180, yRadius: 180).fill()
+    color(255, 242, 226).setFill()
+    NSBezierPath(roundedRect: CGRect(x: -180, y: -1000, width: 360, height: 1180), xRadius: 180, yRadius: 180).fill()
+
+    color(226, 190, 164).setStroke()
+    stroke(from: CGPoint(x: -96, y: -380), to: CGPoint(x: 96, y: -380), bulge: 10, width: 20)
+    stroke(from: CGPoint(x: -70, y: -436), to: CGPoint(x: 70, y: -436), bulge: 10, width: 20)
+
+    let nail = NSBezierPath()
+    nail.move(to: CGPoint(x: -120, y: -80))
+    nail.line(to: CGPoint(x: -120, y: 22))
+    nail.appendArc(withCenter: CGPoint(x: 0, y: 22), radius: 120, startAngle: 180, endAngle: 0, clockwise: true)
+    nail.line(to: CGPoint(x: 120, y: -80))
+    nail.curve(to: CGPoint(x: -120, y: -80), controlPoint1: CGPoint(x: 90, y: -150), controlPoint2: CGPoint(x: -90, y: -150))
+    nail.close()
+    color(255, 255, 255).setFill()
+    nail.fill()
+    nail.addClip()
+    // The same outline shifted toward the knuckle leaves a white free edge at the tip.
+    let towardKnuckle = AffineTransform(translationByX: 0, byY: -34)
+    let bed = nail.copy() as! NSBezierPath
+    bed.transform(using: towardKnuckle)
+    color(244, 160, 138).setFill()
+    bed.fill()
+    color(252, 208, 190).setFill()
+    NSBezierPath(ovalIn: CGRect(x: -74, y: -170, width: 148, height: 120)).fill()
 }
 
 func png(pixels: Int) -> Data {
