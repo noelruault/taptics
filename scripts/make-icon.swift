@@ -10,27 +10,22 @@ func circle(x: CGFloat, y: CGFloat, radius: CGFloat) -> NSBezierPath {
 }
 
 /// Everything is laid out on a 1024-point square and scaled down from there.
-/// Two circles and one line: two touches of different weight resting on a surface.
+/// A trackpad as a grid of dots that swell and heat up around one touch.
 func draw() {
     let tile = NSBezierPath(roundedRect: CGRect(x: 100, y: 100, width: 824, height: 824), xRadius: 185, yRadius: 185)
-    NSGradient(starting: color(226, 74, 50), ending: color(250, 152, 58))!.draw(in: tile, angle: 90)
+    NSGradient(starting: color(13, 10, 34), ending: color(29, 23, 64))!.draw(in: tile, angle: 90)
 
-    let surface = NSBezierPath()
-    surface.move(to: CGPoint(x: 250, y: 350))
-    surface.line(to: CGPoint(x: 774, y: 350))
-    surface.lineWidth = 64
-    surface.lineCapStyle = .round
-    color(74, 20, 24).setStroke()
-    surface.stroke()
-
-    // Both circles sit exactly on the line's top edge (y 382), and their sizes differ so they never read as a pair of eyes.
-    let cream = color(255, 244, 228)
-    cream.setFill()
-    circle(x: 410, y: 542, radius: 160).fill()
-    let light = circle(x: 690, y: 478, radius: 70)
-    light.lineWidth = 52
-    cream.setStroke()
-    light.stroke()
+    let heat = NSGradient(colors: [color(74, 62, 150), color(255, 92, 72), color(255, 226, 150)])!
+    let touch = CGPoint(x: 585, y: 579)
+    let spread: CGFloat = 178
+    for x in stride(from: CGFloat(182), through: 842, by: 110) {
+        for y in stride(from: CGFloat(182), through: 842, by: 110) {
+            let distance = hypot(x - touch.x, y - touch.y)
+            let pressure = exp(-distance * distance / (2 * spread * spread))
+            heat.interpolatedColor(atLocation: pressure).setFill()
+            circle(x: x, y: y, radius: 13 + 44 * pressure).fill()
+        }
+    }
 }
 
 func png(pixels: Int) -> Data {
